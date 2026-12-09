@@ -34,16 +34,35 @@ jobs:
       - name: Preparar keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          # Deteta a palavra-passe que abre o keystore (aceita segredos trocados)
+          STORE_PASS=""
+          for cand in "$KEYSTORE_PASSWORD" "$KEY_PASSWORD"; do
+            if keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$cand" >/dev/null 2>&1; then
+              STORE_PASS="$cand"; break
+            fi
+          done
+          if [ -z "$STORE_PASS" ]; then echo "ERRO: nenhuma palavra-passe abre o keystore"; exit 1; fi
+          if [ "$STORE_PASS" = "$KEYSTORE_PASSWORD" ]; then KEY_PASS="$KEY_PASSWORD"; else KEY_PASS="$KEYSTORE_PASSWORD"; fi
+          # Confirma o alias; se o segredo não coincidir, usa o alias da chave privada existente
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            DETECTED=$(keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$STORE_PASS" | grep -i "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            if [ -n "$DETECTED" ]; then KEY_ALIAS="$DETECTED"; fi
+          fi
+          echo "::add-mask::$STORE_PASS"
+          echo "::add-mask::$KEY_PASS"
+          echo "KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "Keystore verificado; alias em uso: $KEY_ALIAS"
 
       - name: Compilar APK release
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           gradle wrapper --gradle-version 8.14
           ./gradlew assembleRelease
