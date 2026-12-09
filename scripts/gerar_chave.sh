@@ -24,7 +24,15 @@ fi
 keytool -genkeypair -v \
   -keystore "$SAIDA" \
   -alias "$ALIAS" \
-  -keyalg RSA -keysize 2048 -validity 10000
+  -keyalg RSA -keysize 2048 -validity 10000 || true
+
+# O keytool pode terminar com código 0 mesmo após falhar (ex.: palavra-passe
+# curta demais), por isso confirmamos que o ficheiro existe.
+if [ ! -s "$SAIDA" ]; then
+  echo
+  echo "Erro: o keystore não foi criado. As palavras-passe precisam de ter pelo menos 6 caracteres."
+  exit 1
+fi
 
 echo
 echo "Keystore criado: $SAIDA (alias: $ALIAS)"
