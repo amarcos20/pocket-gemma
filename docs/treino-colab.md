@@ -12,8 +12,8 @@ Alternativas equivalentes: Kaggle (GPU gratuita), um PC com GPU NVIDIA de 8+ GB,
 
 1. Abrir `notebooks/02_treino_colab.ipynb` no Colab (upload do ficheiro ou a partir do GitHub).
 2. *Runtime → Change runtime type → T4 GPU*.
-3. *Runtime → Run all* e acompanhar: confirmação da GPU, instalação, treino, teste de geração, fusão do adaptador e exportação para `.litertlm`.
-4. No fim, a célula do manifesto imprime o SHA-256 e o tamanho do modelo exportado; a última célula guarda tudo no Google Drive (a sessão do Colab apaga-se).
+3. *Runtime → Run all* e acompanhar: confirmação da GPU, instalação, treino, teste de geração, gravação do adaptador no Drive, fusão do adaptador e exportação para `.litertlm`.
+4. No fim, a célula do manifesto imprime o SHA-256 e o tamanho do modelo exportado; a última célula guarda o modelo no Google Drive (a sessão do Colab apaga-se). O adaptador LoRA é guardado no Drive antes da exportação, por isso um falhanço na exportação não obriga a retreinar.
 
 O notebook é autónomo: o dataset v1 vai embutido, por isso não é preciso carregar ficheiros à mão.
 
@@ -28,4 +28,4 @@ O notebook é autónomo: o dataset v1 vai embutido, por isso não é preciso car
 
 - **Sem GPU na sessão**: o Colab gratuito nem sempre atribui GPU de imediato; tenta outra vez mais tarde ou usa o Kaggle.
 - **Falta de memória (OOM)**: reduzir `MAX_SEQ_LENGTH` para 1024 ou o batch para 1.
-- **Exportação LiteRT falha**: guardar a pasta `merged` no Drive; a conversão pode ser feita depois, fora do Colab.
+- **Exportação LiteRT falha**: o adaptador já está em `MyDrive/gemma-no-bolso/v1/lora-adapter`; a conversão pode ser repetida depois (fundir outra vez a partir do adaptador), sem retreinar. A exportação do Gemma 4 E2B precisa das flags `--externalize_embedder` e `--jinja_chat_template_override=litert-community/gemma-4-E2B-it-litert-lm` (já estão no notebook); sem o override, o template de chat pode não ser aceite pelo runtime no telemóvel.

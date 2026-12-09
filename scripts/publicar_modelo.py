@@ -35,7 +35,7 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def upload_hf(path: Path, repo: str) -> str:
+def upload_hf(path: Path, repo: str, manifesto: dict) -> str:
     token = os.environ.get("HF_TOKEN")
     if not token:
         sys.exit("HF_TOKEN não definido; define-o ou usa --url com um upload manual.")
@@ -44,10 +44,19 @@ def upload_hf(path: Path, repo: str) -> str:
     except ImportError:
         sys.exit("Instala o cliente: pip install huggingface_hub")
     api = HfApi(token=token)
-    api.create_repo(repo, repo_type="model", exist_ok=True)
+    # Público: a app descarrega modelo e manifesto sem autenticação.
+    api.create_repo(repo, repo_type="model", exist_ok=True, private=False)
     api.upload_file(
         path_or_fileobj=str(path),
         path_in_repo=path.name,
+        repo_id=repo,
+        repo_type="model",
+    )
+    # A app lê o manifesto deste mesmo repositório (ModelManager.MANIFEST_URL):
+    # sem este upload, publicar o modelo não chega para a app o ver.
+    api.upload_file(
+        path_or_fileobj=json.dumps(manifesto, indent=2, ensure_ascii=False).encode("utf-8"),
+        path_in_repo="model-manifest.json",
         repo_id=repo,
         repo_type="model",
     )
@@ -70,7 +79,7 @@ def main() -> None:
 
     url = args.url
     if args.hf_repo:
-        url = upload_hf(args.modelo, args.hf_repo)
+        url = f"https://huggingface.co/{args.hf_repo}/resolve/main/{args.modelo.name}"
     if not url:
         sys.exit("Indica --url ou --hf-repo para a app saber onde descarregar.")
 
@@ -83,11 +92,14 @@ def main() -> None:
         "latestAppVersion": args.app_versao,
         "apkUrl": "",
     }
+    if args.hf_repo:
+        upload_hf(args.modelo, args.hf_repo, manifesto)
+        print(f"Modelo e manifesto publicados em https://huggingface.co/{args.hf_repo}")
     MANIFESTO.write_text(json.dumps(manifesto, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Manifesto atualizado: {MANIFESTO}")
     print(json.dumps(manifesto, indent=2, ensure_ascii=False))
-    print("\nPróximos passos: commit do manifesto, publicar o manifesto no alojamento")
-    print("público e correr a avaliação pessoal antes de anunciar a versão.")
+    print("\nPróximos passos: commit do manifesto e correr a avaliação pessoal")
+    print("antes de anunciar a versão.")
 
 
 if __name__ == "__main__":
