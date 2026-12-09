@@ -25,6 +25,8 @@ A ideia é simples: treinar fora do telemóvel (PC ou Colab), exportar o modelo 
 - `android/` — a app Android própria (Kotlin + LiteRT-LM): APK fino, modelo descarregado e atualizável sem reinstalar.
 - `model-manifest.json` — versão atual do modelo que a app descarrega.
 - `docs/app.md` — como funcionam as atualizações da app e do modelo.
+- `docs/assinatura.md` — chave de assinatura, segredos do GitHub e processo de release do APK.
+- `scripts/publicar_modelo.py` — publica uma versão do modelo (SHA-256, manifesto, upload opcional para o Hugging Face).
 
 ## Começar
 
