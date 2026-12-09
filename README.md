@@ -21,6 +21,9 @@ A ideia é simples: treinar fora do telemóvel (PC ou Colab), exportar o modelo 
 - `scripts/` — preparação e validação do dataset.
 - `docs/roteiro.md` — plano, decisões e notas de quantização.
 - `docs/personalizacao.md` — como o modelo fica progressivamente mais adaptado ao utilizador.
+- `android/` — a app Android própria (Kotlin + LiteRT-LM): APK fino, modelo descarregado e atualizável sem reinstalar.
+- `model-manifest.json` — versão atual do modelo que a app descarrega.
+- `docs/app.md` — como funcionam as atualizações da app e do modelo.
 
 ## Começar
 

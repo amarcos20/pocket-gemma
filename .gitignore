@@ -19,5 +19,15 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+
 # Sistema
 .DS_Store
