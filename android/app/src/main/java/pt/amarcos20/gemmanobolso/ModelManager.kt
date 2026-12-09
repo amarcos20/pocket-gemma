@@ -129,6 +129,6 @@ class ModelManager(context: Context) {
         // Manifesto público com a versão atual do modelo e da app.
         // Ver docs/app.md: o manifesto e o modelo vivem fora do APK.
         const val MANIFEST_URL =
-            "https://huggingface.co/amarcos20/gemma-no-bolso/resolve/main/model-manifest.json"
+            "https://huggingface.co/afonsomarcos20/gemma-no-bolso/resolve/main/model-manifest.json"
     }
 }
