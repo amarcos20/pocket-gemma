@@ -3,8 +3,13 @@
 
 Uso típico, depois do treino no Colab:
 
-    python scripts/publicar_modelo.py modelo.litertlm --versao 1.0.0 \
-        --url https://huggingface.co/amarcos20/gemma-no-bolso/resolve/main/gemma-4-e2b-v1.litertlm
+    python scripts/publicar_modelo.py gemma-4-e2b-v1.litertlm --versao 1.0.0 \
+        --hf-repo afonsomarcos20/gemma-no-bolso
+
+Nota: o utilizador do Hugging Face é `afonsomarcos20` (o do GitHub é
+`amarcos20`). É este repositório que a app lê em
+`ModelManager.MANIFEST_URL`; publicar noutro sítio deixa a app sem ver
+a versão nova.
 
 Com --hf-repo e a variável de ambiente HF_TOKEN definida, faz também o
 upload do ficheiro para o Hugging Face antes de atualizar o manifesto.
@@ -25,6 +30,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 MANIFESTO = RAIZ / "model-manifest.json"
+# Repositório que a app lê (ModelManager.MANIFEST_URL). Publicar noutro
+# repositório não chega ao telemóvel, por isso é o destino esperado.
+HF_REPO_ESPERADO = "afonsomarcos20/gemma-no-bolso"
 
 
 def sha256(path: Path) -> str:
@@ -68,9 +76,17 @@ def main() -> None:
     parser.add_argument("modelo", type=Path, help="ficheiro .litertlm exportado")
     parser.add_argument("--versao", required=True, help="versão do modelo, ex.: 1.0.0")
     parser.add_argument("--url", help="URL pública do modelo já alojado")
-    parser.add_argument("--hf-repo", help="repositório HF para upload, ex.: amarcos20/gemma-no-bolso")
+    parser.add_argument("--hf-repo", help="repositório HF para upload, ex.: afonsomarcos20/gemma-no-bolso")
     parser.add_argument("--app-versao", default="0.1.0", help="versão mínima/atual da app")
+    parser.add_argument("--force", action="store_true",
+                        help="publicar mesmo se --hf-repo não for o repositório que a app lê")
     args = parser.parse_args()
+
+    if args.hf_repo and args.hf_repo != HF_REPO_ESPERADO and not args.force:
+        sys.exit(
+            f"--hf-repo={args.hf_repo} não é o repositório que a app lê "
+            f"({HF_REPO_ESPERADO}). Corrige o destino ou usa --force se for intencional."
+        )
 
     if not args.modelo.is_file():
         sys.exit(f"Ficheiro não encontrado: {args.modelo}")
