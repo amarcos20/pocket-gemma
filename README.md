@@ -17,7 +17,7 @@ A ideia é simples: treinar fora do telemóvel (PC ou Colab), exportar o modelo 
 
 - `notebooks/01_finetune_gemma_lora.ipynb` — notebook de treino LoRA (modelo para adaptar).
 - `data/` — dataset v1 (76 exemplos em português europeu, 9 categorias) e o formato a seguir.
-- `eval/` — prompts de teste para comparar base vs. fine-tuned.
+- `eval/` — avaliação geral e avaliação pessoal (24 prompts) para comparar versões.
 - `scripts/` — preparação e validação do dataset.
 - `docs/roteiro.md` — plano, decisões e notas de quantização.
 - `docs/personalizacao.md` — como o modelo fica progressivamente mais adaptado ao utilizador.
