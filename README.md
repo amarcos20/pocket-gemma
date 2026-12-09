@@ -20,6 +20,7 @@ A ideia é simples: treinar fora do telemóvel (PC ou Colab), exportar o modelo 
 - `eval/` — prompts de teste para comparar base vs. fine-tuned.
 - `scripts/` — preparação e validação do dataset.
 - `docs/roteiro.md` — plano, decisões e notas de quantização.
+- `docs/personalizacao.md` — como o modelo fica progressivamente mais adaptado ao utilizador.
 
 ## Começar
 
