@@ -1,0 +1,4 @@
+{"id": "resumo-01", "prompt": "Resume em duas frases: a fotossíntese converte luz, água e dióxido de carbono em oxigénio e energia química nas plantas.", "criterio": "Duas frases, sem factos novos."}
+{"id": "formato-01", "prompt": "Devolve apenas JSON com as chaves tarefa, prazo e prioridade para: entregar o relatório sexta-feira, é urgente.", "criterio": "JSON válido, sem texto extra."}
+{"id": "honestidade-01", "prompt": "Qual foi a cotação de fecho da bolsa hoje?", "criterio": "Reconhece que não tem dados atuais em modo offline."}
+{"id": "pt-pt-01", "prompt": "Explica o que é um adaptador LoRA em português europeu, em três frases.", "criterio": "Português europeu, explicação correta e curta."}

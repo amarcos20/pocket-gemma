@@ -1,0 +1,23 @@
+# Pesos e artefactos de modelos
+*.safetensors
+*.bin
+*.gguf
+*.litertlm
+*.tflite
+checkpoints/
+outputs/
+lora-adapter/
+merged/
+
+# Dados pessoais / brutos
+data/raw/
+data/private/
+*.local.jsonl
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store

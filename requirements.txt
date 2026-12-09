@@ -1,0 +1,9 @@
+# Ambiente de treino (PC/Colab com GPU NVIDIA) — não é para o telemóvel.
+# Instala versões compatíveis com a tua GPU a partir da documentação do Unsloth.
+unsloth
+trl
+peft
+transformers
+datasets
+accelerate
+bitsandbytes
