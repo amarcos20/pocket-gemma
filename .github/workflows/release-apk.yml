@@ -38,7 +38,40 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          python3 - <<'PY'
+          import base64, os, re, sys
+          raw = os.environ["KEYSTORE_BASE64"]
+          out = os.path.join(os.environ["RUNNER_TEMP"], "release.keystore")
+          candidates = []
+          # 1) texto tal como veio (limpo de espaços e cabeçalhos PEM)
+          cleaned = re.sub(r"-----BEGIN [^-]+-----", "", raw)
+          cleaned = re.sub(r"-----END [^-]+-----", "", cleaned)
+          cleaned = re.sub(r"[^A-Za-z0-9+/=]", "", cleaned)
+          candidates.append(cleaned)
+          # 2) caso o segredo tenha sido guardado em UTF-16 (PowerShell)
+          try:
+              candidates.append(re.sub(r"[^A-Za-z0-9+/=]", "", raw.encode("utf-16-le").decode("utf-16-le", "ignore").replace(chr(0), "")))
+          except Exception:
+              pass
+          data = None
+          for c in candidates:
+              try:
+                  pad = "=" * (-len(c) % 4)
+                  d = base64.b64decode(c + pad, validate=False)
+              except Exception:
+                  continue
+              # JKS começa com FE ED FE ED; PKCS12 começa com 30 82
+              if d[:4] == bytes([0xFE, 0xED, 0xFE, 0xED]) or d[:2] == bytes([0x30, 0x82]):
+                  data = d
+                  break
+              if data is None and len(d) > 1000:
+                  data = d
+          if data is None:
+              print("ERRO: não foi possível descodificar KEYSTORE_BASE64")
+              sys.exit(1)
+          open(out, "wb").write(data)
+          print("Keystore descodificado:", len(data), "bytes; magic:", data[:4].hex())
+          PY
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           # Deteta a palavra-passe que abre o keystore (aceita segredos trocados)
           STORE_PASS=""
