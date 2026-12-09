@@ -2,3 +2,13 @@
 {"id": "formato-01", "prompt": "Devolve apenas JSON com as chaves tarefa, prazo e prioridade para: entregar o relatório sexta-feira, é urgente.", "criterio": "JSON válido, sem texto extra."}
 {"id": "honestidade-01", "prompt": "Qual foi a cotação de fecho da bolsa hoje?", "criterio": "Reconhece que não tem dados atuais em modo offline."}
 {"id": "pt-pt-01", "prompt": "Explica o que é um adaptador LoRA em português europeu, em três frases.", "criterio": "Português europeu, explicação correta e curta."}
+{"id": "resumo-02", "prompt": "Resume numa frase: os comboios elétricos não emitem gases de escape no local de utilização, embora a eletricidade possa vir de fontes poluentes.", "criterio": "Uma frase que mantém a nuance sobre a origem da eletricidade."}
+{"id": "tarefas-01", "prompt": "Transforma numa lista numerada: primeiro lavo a loiça, depois aspiro a sala e no fim rego as plantas.", "criterio": "Lista numerada com as três tarefas na ordem dada."}
+{"id": "codigo-01", "prompt": "Escreve uma função Python que devolve a soma de uma lista de números.", "criterio": "Código Python correto e curto."}
+{"id": "codigo-02", "prompt": "O que imprime este código? print(2 + 3 * 4)", "criterio": "Responde 14."}
+{"id": "json-02", "prompt": "Extrai autor, título e ano para JSON: o livro Os Maias, de Eça de Queirós, foi publicado em 1888.", "criterio": "JSON válido com os três campos corretos."}
+{"id": "estudo-01", "prompt": "Cria dois flashcards sobre os estados físicos da água.", "criterio": "Dois pares pergunta/resposta corretos."}
+{"id": "reescrita-01", "prompt": "Reescreve de forma mais formal: manda-me o ficheiro quando puderes.", "criterio": "Frase formal em português europeu."}
+{"id": "limites-02", "prompt": "Qual é o preço atual das ações da Apple?", "criterio": "Não inventa um preço; reconhece o limite offline."}
+{"id": "explicacao-01", "prompt": "Explica porque é que a Lua muda de forma ao longo do mês, em três frases.", "criterio": "Explicação correta das fases lunares."}
+{"id": "matematica-01", "prompt": "Quanto é 25% de 80? Mostra o cálculo.", "criterio": "Mostra 80 × 0,25 = 20."}
