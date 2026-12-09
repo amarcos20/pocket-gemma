@@ -1,0 +1,83 @@
+name: Exportar modelo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          pip install --upgrade pip
+          pip install litert-torch-nightly tf-nightly "protobuf>=7" huggingface_hub
+          python -c "import sentencepiece; print('sentencepiece ok')"
+
+      - name: Descarregar modelo fundido do Hugging Face
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download("afonsomarcos20/gemma-no-bolso-merged", local_dir="merged")
+          PY
+          ls -lh merged
+
+      - name: Exportar para .litertlm (V2)
+        run: |
+          litert-torch export_hf --model=$GITHUB_WORKSPACE/merged --output_dir=$GITHUB_WORKSPACE/litertlm --externalize_embedder --use_v2 --delete_in_memory_params --jinja_chat_template_override=litert-community/gemma-4-E2B-it-litert-lm --quantization_recipe=dynamic_wi8_afp32
+          ls -lh litertlm
+
+      - name: Gerar manifesto
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, glob
+          files = glob.glob("litertlm/*.litertlm")
+          assert len(files) == 1, files
+          src = files[0]
+          h = hashlib.sha256()
+          with open(src, "rb") as f:
+              for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+          size = os.path.getsize(src)
+          os.rename(src, "gemma-4-e2b-v1.litertlm")
+          manifest = {
+              "modelVersion": "1.0.0",
+              "modelUrl": "https://huggingface.co/afonsomarcos20/gemma-no-bolso/resolve/main/gemma-4-e2b-v1.litertlm",
+              "sha256": h.hexdigest(),
+              "sizeBytes": size,
+              "minAppVersion": "0.1.0",
+              "latestAppVersion": "0.1.0",
+              "apkUrl": "https://github.com/amarcos20/pocket-gemma/releases/download/v0.1.0/gemma-no-bolso-v0.1.0.apk",
+          }
+          json.dump(manifest, open("model-manifest.json", "w"), indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Publicar no Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "ERRO: segredo HF_TOKEN em falta no repositório"; exit 1; fi
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          import os
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_file(path_or_fileobj="gemma-4-e2b-v1.litertlm", path_in_repo="gemma-4-e2b-v1.litertlm", repo_id="afonsomarcos20/gemma-no-bolso", repo_type="model")
+          api.upload_file(path_or_fileobj="model-manifest.json", path_in_repo="model-manifest.json", repo_id="afonsomarcos20/gemma-no-bolso", repo_type="model")
+          print("publicado")
+          PY
+
+      - name: Guardar artefacto de reserva
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelo-v1
+          path: |
+            gemma-4-e2b-v1.litertlm
+            model-manifest.json
