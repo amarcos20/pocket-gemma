@@ -31,8 +31,9 @@ class GemmaEngine(private val context: Context, private val modelPath: String) {
     suspend fun initialize() = mutex.withLock {
         if (engine != null) return@withLock
         withContext(Dispatchers.Default) {
-            val created = runCatching { createEngine(Backend.GPU()) }
-                .getOrElse { createEngine(Backend.CPU()) }
+            // CPU apenas: no Mali (Dimensity 8350) o motor GPU cria mas
+// falha ao executar ("Failed to invoke the compiled model").            
+            val created = createEngine(Backend.CPU())
             engine = created
             conversation = created.createConversation(conversationConfig())
         }
@@ -42,6 +43,7 @@ class GemmaEngine(private val context: Context, private val modelPath: String) {
         val config = EngineConfig(
             modelPath = modelPath,
             backend = backend,
+            maxNumTokens = 2048,
             cacheDir = context.cacheDir.path,
         )
         return Engine(config).also { it.initialize() }
