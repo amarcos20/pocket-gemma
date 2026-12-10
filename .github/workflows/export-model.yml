@@ -54,7 +54,7 @@ jobs:
               "sizeBytes": size,
               "minAppVersion": "0.1.0",
               "latestAppVersion": "0.1.0",
-              "apkUrl": "https://github.com/amarcos20/pocket-gemma/releases/download/v0.1.0/gemma-no-bolso-v0.1.0.apk",
+              "apkUrl": "https://github.com/amarcos20/pocket-gemma/releases/download/v0.1.0/app-release.apk",
           }
           json.dump(manifest, open("model-manifest.json", "w"), indent=2)
           print(json.dumps(manifest, indent=2))
