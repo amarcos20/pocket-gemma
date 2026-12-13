@@ -15,6 +15,8 @@ A ideia é simples: treinar fora do telemóvel (PC ou Colab), exportar o modelo 
 
 ## Estrutura
 
+- `ARCHITECTURE.pdf` — arquitetura a preto e branco e a justificação de cada etapa.
+
 - `notebooks/01_finetune_gemma_lora.ipynb` — notebook de treino LoRA (modelo para adaptar).
 - `notebooks/02_treino_colab.ipynb` — treino v1 pronto a correr no Colab (dataset embutido, exportação LiteRT-LM). Ver `docs/treino-colab.md`.
 - `data/` — dataset v1 (76 exemplos em português europeu, 9 categorias) e o formato a seguir.
