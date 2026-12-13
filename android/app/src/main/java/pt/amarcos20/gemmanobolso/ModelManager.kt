@@ -61,6 +61,12 @@ class ModelManager(context: Context) {
         onProgress: (downloaded: Long, total: Long) -> Unit,
     ): String = withContext(Dispatchers.IO) {
         download(manifest.modelUrl, tempModel, onProgress)
+        // O tamanho declarado apanha downloads truncados de imediato, antes de calcular o hash (que demora).
+        if (manifest.sizeBytes > 0) {
+            check(tempModel.length() == manifest.sizeBytes) {
+                "Tamanho inesperado (${tempModel.length()} em vez de ${manifest.sizeBytes} bytes); download rejeitado."
+            }
+        }
         if (manifest.sha256.isNotBlank()) {
             val digest = sha256(tempModel)
             check(digest.equals(manifest.sha256, ignoreCase = true)) {
@@ -72,7 +78,11 @@ class ModelManager(context: Context) {
             previousModel.delete()
             check(activeModel.renameTo(previousModel)) { "Falha ao guardar modelo anterior." }
         }
-        check(tempModel.renameTo(activeModel)) { "Falha ao ativar o novo modelo." }
+        if (!tempModel.renameTo(activeModel)) {
+            // Não deixar a app sem modelo: repor o anterior se a promoção falhar.
+            if (!activeModel.exists() && previousModel.exists()) previousModel.renameTo(activeModel)
+            error("Falha ao ativar o novo modelo.")
+        }
         stateFile.writeText(
             JSONObject()
                 .put("modelVersion", manifest.modelVersion)
