@@ -1,4 +1,4 @@
-# App Android — Gemma no Bolso
+# App Android — Pocket Gemma
 
 App nativa em Kotlin (Jetpack Compose) que corre o Gemma treinado localmente com o LiteRT-LM.
 
@@ -22,6 +22,12 @@ Sem Android Studio local, o caminho é o GitHub Actions:
 
 Com Android Studio: abrir a pasta `android/`, sincronizar o Gradle e correr no telemóvel.
 
+## Interface
+
+Tema claro e escuro (segue o sistema) com as cores do logo. Ecrãs: boas-vindas com o que a app faz e o botão de descarregar; progresso do download com percentagem; preparação do modelo; erro com mensagem e nova tentativa; conversa com balões, texto selecionável, "A pensar…" enquanto o modelo responde, sugestões no ecrã vazio e "Nova conversa", que reinicia o contexto do modelo. Um aviso no topo oferece o modelo novo quando o manifesto muda.
+
+O logo (uma gema a sair de um bolso) está em `assets/logo.svg`; o ícone adaptativo (com versão monocromática para o Android 13+) está em `app/src/main/res/`.
+
 ## Estado
 
-Esqueleto funcional: ecrã de download com progresso, chat com streaming, deteção de atualizações do modelo e da app, rollback. Falta validar a compilação no CI e testar num aparelho real.
+A interface foi escrita sem compilar localmente (não há Android SDK nesta máquina): a compilação é validada pelo GitHub Actions (`build-apk.yml`) e falta testar num aparelho real.

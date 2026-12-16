@@ -29,6 +29,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages
 
+    private val _generating = MutableStateFlow(false)
+    val generating: StateFlow<Boolean> = _generating
+
     private val _updateAvailable = MutableStateFlow<ModelManager.Manifest?>(null)
     val updateAvailable: StateFlow<ModelManager.Manifest?> = _updateAvailable
 
@@ -91,8 +94,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun send(text: String) {
         val clean = text.trim()
-        if (clean.isEmpty()) return
+        if (clean.isEmpty() || _generating.value) return
         val currentEngine = engine ?: return
+        _generating.value = true
         _messages.update { it + ChatMessage(fromUser = true, text = clean) + ChatMessage(false, "") }
         viewModelScope.launch {
             runCatching {
@@ -106,6 +110,16 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     list.dropLast(1) + ChatMessage(false, "Erro: ${error.message}")
                 }
             }
+            _generating.value = false
+        }
+    }
+
+    /** Começa uma conversa nova: o modelo deixa de ver o contexto da anterior. */
+    fun newChat() {
+        if (_generating.value) return
+        viewModelScope.launch {
+            engine?.resetConversation()
+            _messages.value = emptyList()
         }
     }
 

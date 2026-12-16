@@ -51,7 +51,7 @@ class GemmaEngine(private val context: Context, private val modelPath: String) {
 
     private fun conversationConfig(): ConversationConfig = ConversationConfig(
         systemInstruction = Contents.of(
-            "És o Gemma no Bolso, um assistente pessoal que corre localmente no telemóvel do Afonso. " +
+            "És o Pocket Gemma, um assistente pessoal que corre localmente no telemóvel. " +
                 "Responde em português europeu, de forma clara e direta. " +
                 "Se não souberes algo ou precisares de informação atual, diz isso honestamente."
         ),
@@ -65,6 +65,15 @@ class GemmaEngine(private val context: Context, private val modelPath: String) {
             emit(message.toString())
         }
     }.flowOn(Dispatchers.Default)
+
+    /** Fecha a conversa atual e abre outra com a mesma configuração (sem recarregar o modelo). */
+    suspend fun resetConversation() = mutex.withLock {
+        val current = engine ?: return@withLock
+        withContext(Dispatchers.Default) {
+            conversation?.close()
+            conversation = current.createConversation(conversationConfig())
+        }
+    }
 
     suspend fun close() = mutex.withLock {
         conversation?.close()

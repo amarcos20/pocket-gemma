@@ -1,4 +1,6 @@
-# Gemma no Bolso
+<p align="center"><img src="assets/logo.png" alt="Pocket Gemma" width="120"></p>
+
+# Pocket Gemma
 
 Fine-tuning local do **Gemma 4 E2B** para correr offline no Android — pensado para um OPPO Reno13 5G (Dimensity 8350).
 
